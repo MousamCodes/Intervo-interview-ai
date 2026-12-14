@@ -12,8 +12,10 @@ const monaSans = Mona_Sans({
 
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://intervo-interview-ai.vercel.app"),
   title: "Intervo",
-  description: "AI powered platform for interview prep",
+  description:
+    "Practice job interviews with a real-time voice AI. Talk to an AI interviewer, get scored in five categories, and see exactly what to improve.",
 };
 
 export default function RootLayout({
