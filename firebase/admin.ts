@@ -6,7 +6,15 @@ import { getFirestore } from "firebase-admin/firestore";
 function initFirebaseAdmin() {
   const apps = getApps();
 
-  if (!apps.length) {
+  // CI and Docker build the app without secrets. Next.js imports this file
+  // while building, so start without credentials in that one case only.
+  const buildWithoutKeys =
+    process.env.NEXT_PHASE === "phase-production-build" &&
+    !process.env.FIREBASE_PRIVATE_KEY;
+
+  if (!apps.length && buildWithoutKeys) {
+    initializeApp({ projectId: "build-only" });
+  } else if (!apps.length) {
     initializeApp({
       credential: cert({
         projectId: process.env.FIREBASE_PROJECT_ID,

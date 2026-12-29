@@ -1,0 +1,10 @@
+services:
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_VAPI_WEB_TOKEN: ${NEXT_PUBLIC_VAPI_WEB_TOKEN:-}
+        NEXT_PUBLIC_VAPI_AGENT_ID: ${NEXT_PUBLIC_VAPI_AGENT_ID:-}
+    env_file: .env.local
+    ports:
+      - "3000:3000"

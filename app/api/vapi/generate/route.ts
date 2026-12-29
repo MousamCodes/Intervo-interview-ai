@@ -2,41 +2,12 @@ import { google } from "@ai-sdk/google";
 import { generateText } from "ai";
 
 import { db } from "@/firebase/admin";
+import {
+  clampQuestionCount,
+  parseQuestions,
+  toTechstackArray,
+} from "@/lib/interview";
 import { getRandomInterviewCover } from "@/lib/utils";
-
-/**
- * Extracts a JSON array of strings from an LLM reply, tolerating markdown
- * code fences and extra prose around the array.
- */
-const parseQuestions = (text: string): string[] => {
-  const cleaned = text.replace(/```(?:json)?/gi, "").trim();
-  const start = cleaned.indexOf("[");
-  const end = cleaned.lastIndexOf("]");
-  if (start === -1 || end === -1) {
-    throw new Error("Model response did not contain a JSON array.");
-  }
-
-  const parsed: unknown = JSON.parse(cleaned.slice(start, end + 1));
-  if (
-    !Array.isArray(parsed) ||
-    !parsed.every((q): q is string => typeof q === "string" && q.trim() !== "")
-  ) {
-    throw new Error("Model response was not an array of strings.");
-  }
-
-  return parsed.map((q) => q.trim());
-};
-
-const toTechstackArray = (techstack: unknown): string[] => {
-  if (Array.isArray(techstack)) return techstack.map(String);
-  if (typeof techstack === "string") {
-    return techstack
-      .split(",")
-      .map((t) => t.trim())
-      .filter(Boolean);
-  }
-  return [];
-};
 
 export async function POST(request: Request) {
   let body: Record<string, unknown>;
@@ -61,7 +32,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const questionCount = Math.min(Math.max(Number(amount) || 5, 1), 15);
+  const questionCount = clampQuestionCount(amount);
   const techstackArray = toTechstackArray(techstack);
 
   try {

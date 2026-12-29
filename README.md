@@ -121,3 +121,12 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run build` | Create a production build    |
 | `npm run start` | Run the production build     |
 | `npm run lint`  | Run ESLint                   |
+
+## Tests, CI and Docker
+
+```bash
+npm test    # unit tests (Vitest); no API keys needed
+docker compose --env-file .env.local up --build    # run in a container on port 3000
+```
+
+GitHub Actions runs lint, type check, tests, the production build and a Docker build on every push and pull request.

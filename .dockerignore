@@ -1,0 +1,8 @@
+node_modules
+.next
+.git
+.claude
+.vercel
+# Secrets must never be copied into an image.
+.env*
+*.pem
